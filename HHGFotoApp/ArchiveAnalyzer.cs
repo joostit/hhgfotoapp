@@ -66,8 +66,55 @@ namespace HHGFotoApp
 
 		private void parseActivity(ArchivedActivity activity)
 		{
-			activity.ActivityName = Utils.getDirName(activity.FolderPath);
+			ArchivedAlbum album;
+			
+			// Determine Activity name and date
+			String dirName = Utils.getDirName(activity.FolderPath);
+			string[] nameParts = dirName.Split(' ');
+			string datePart = nameParts[0];
+			try
+			{
+				activity.Date = DateTime.Parse(datePart);
+				activity.ActivityName = dirName.Replace(datePart + " ", "");
+			}
+			catch
+			{
+				activity.Date = default(DateTime);
+				activity.ActivityName = dirName;
+			}
+
+			// Parse the root album
+			List<String> images = Utils.getFiles(activity.FolderPath, "*");
+			if (images.Count > 0)
+			{
+				album = new ArchivedAlbum(activity.FolderPath);
+				album.albumName = activity.ActivityName;
+				album.IsRootAlbum = true;
+				album.Files = new List<string>(images);
+				activity.Albums.Add(album);
+			}
+
+			// Parse sub albums
+			List<String> albums = Utils.getDirs(activity.FolderPath);
+			if (albums.Count > 0)
+			{
+				foreach (String aPath in albums)
+				{
+					album = new ArchivedAlbum(aPath);
+					album.albumName = activity.ActivityName + " (" + Utils.getDirName(aPath) + ")";
+					album.IsRootAlbum = false;
+					album.Files = Utils.getFiles(album.FolderPath, "*");
+					activity.Albums.Add(album);
+				}
+			}
 		}
+
+
+		
+
+
+		
+
 
 	}
 }

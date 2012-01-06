@@ -5,18 +5,15 @@ using System.Text;
 
 namespace HHGFotoApp
 {
-	public class ArchivedYear
+	public class ArchivedYear : ArchivedItem
 	{
 		public int Year { get; set; }
 
 		public List<ArchivedGroup> Groups { get; set; }
 
-		public String FolderPath { get; set; }
-
-
 		public ArchivedYear(String path)
+			: base(path)
 		{
-			FolderPath = path;
 			Groups = new List<ArchivedGroup>();
 		}
 

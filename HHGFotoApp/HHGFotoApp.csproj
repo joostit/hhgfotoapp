@@ -45,9 +45,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Archive.cs" />
+    <Compile Include="ArchivedAlbum.cs" />
     <Compile Include="ArchiveAnalyzer.cs" />
     <Compile Include="ArchivedActivity.cs" />
     <Compile Include="ArchivedGroup.cs" />
+    <Compile Include="ArchivedItem.cs" />
     <Compile Include="ArchivedYear.cs" />
     <Compile Include="MainForm.cs">
       <SubType>Form</SubType>

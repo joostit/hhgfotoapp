@@ -5,7 +5,7 @@ using System.Text;
 
 namespace HHGFotoApp
 {
-	public class ArchivedActivity
+	public class ArchivedActivity : ArchivedItem
 	{
 		public Boolean HasDate
 		{
@@ -15,19 +15,26 @@ namespace HHGFotoApp
 			}
 		}
 
-		public String FolderPath { get; set; }
 		public String GroupName { get; set; }
 		public String ActivityName { get; set; }
 		public DateTime Date { get; set; }
 
+		public List<ArchivedAlbum> Albums { get; set; }
+
 		public ArchivedActivity(String path)
+			: base(path)
 		{
-			FolderPath = path;
+			Albums = new List<ArchivedAlbum>();
 		}
 
 		public override string ToString()
 		{
-			return ActivityName;
+			String tmp = ActivityName;
+			if (HasDate)
+			{
+				tmp += " " + Date.ToShortDateString();
+			}
+			return tmp;
 		}
 	}
 }

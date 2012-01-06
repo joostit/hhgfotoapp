@@ -27,5 +27,17 @@ namespace HHGFotoApp
 			return dirName;
 		}
 
+		/// <summary>
+		/// Returns a list of files in the current directory
+		/// </summary>
+		/// <param name="root">The directory</param>
+		/// <param name="pattern">The search pattern. Use wildcard '*' for all files</param>
+		/// <returns></returns>
+		public static List<String> getFiles(String root, String pattern)
+		{
+			string[] fileNames = Directory.GetFiles(root, pattern, SearchOption.TopDirectoryOnly);
+			return new List<String>(fileNames);
+		}
+			
 	}
 }
