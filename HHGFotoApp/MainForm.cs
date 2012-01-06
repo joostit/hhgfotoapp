@@ -15,5 +15,31 @@ namespace HHGFotoApp
 		{
 			InitializeComponent();
 		}
+
+		private void scanButton_Click(object sender, EventArgs e)
+		{
+			using(FolderBrowserDialog diag = new FolderBrowserDialog())
+			{
+				DialogResult res = diag.ShowDialog();
+
+				if (res == System.Windows.Forms.DialogResult.OK)
+				{
+					analyzeFolders(diag.SelectedPath);
+				}
+			}
+		}
+
+
+		private Archive analyzeFolders(string rootPath)
+		{
+			ArchiveAnalyzer analyzer = new ArchiveAnalyzer();
+			Archive arch = analyzer.analyze(rootPath);
+			return arch;
+		}
+
+
+
+
+	
 	}
 }
