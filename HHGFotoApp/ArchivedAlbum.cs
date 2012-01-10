@@ -2,25 +2,41 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Xml.Serialization;
 
 namespace HHGFotoApp
 {
+	[XmlRoot]
 	public class ArchivedAlbum : ArchivedItem
 	{
-
+		[XmlElement]
 		public Boolean IsRootAlbum { get; set; }
 
+		[XmlElement]
 		public int ItemCount
 		{
 			get
 			{
 				return Files.Count;
 			}
+			set
+			{
+
+			}
 		}
 
+		[XmlIgnore]
 		public List<String> Files { get; set; }
 
-		public String albumName { get; set; }
+		[XmlAttribute]
+		public String AlbumName { get; set; }
+
+		public ArchivedAlbum()
+			: this("")
+		{
+			AlbumName = "";
+			Files = new List<string>();
+		}
 
 		public ArchivedAlbum(String path)
 			: base(path)
@@ -32,13 +48,12 @@ namespace HHGFotoApp
 
 		public override string ToString()
 		{
-			string tmp = "Album: " + albumName + " containing " + ItemCount.ToString() + " files.";
-			if (IsRootAlbum)
-			{
-				tmp += " (activityRootAlbum)";
-			}
+			string tmp = AlbumName;// +" containing " + ItemCount.ToString() + " files.";
+			//if (IsRootAlbum)
+			//{
+			//    tmp += " (activityRootAlbum)";
+			//}
 			return tmp;
 		}
-
 	}
 }

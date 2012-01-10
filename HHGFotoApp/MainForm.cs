@@ -21,13 +21,33 @@ namespace HHGFotoApp
 			using(FolderBrowserDialog diag = new FolderBrowserDialog())
 			{
 				DialogResult res = diag.ShowDialog();
-
+				string path = diag.SelectedPath;
+				diag.Dispose();
 				if (res == System.Windows.Forms.DialogResult.OK)
 				{
-					Archive arch = analyzeFolders(diag.SelectedPath);
+					Archive arch = analyzeFolders(path);
+					saveArchive(arch);
 					fillTreeView(arch);
 				}
 			}
+		}
+
+
+		private void saveArchive(Archive arch)
+		{
+			SaveFileDialog diag = new SaveFileDialog();
+			diag.Filter = "xml files (*.xml)|*.xml|All files (*.*)|*.*";
+			diag.CheckPathExists = true;
+			diag.OverwritePrompt = true;
+			DialogResult res = diag.ShowDialog();
+			String path = diag.FileName;
+			diag.Dispose();
+			if (res == System.Windows.Forms.DialogResult.OK)
+			{
+				arch.saveAsXml(path);
+				// ToDo: Copy XSL file
+			}
+
 		}
 
 
@@ -59,7 +79,7 @@ namespace HHGFotoApp
 		{
 			TreeNode yearNode;
 			TreeNode groupNode;
-			yearNode = new TreeNode(year.Year.ToString());
+			yearNode = new TreeNode(year.ToString());
 			yearNode.Tag = year;
 
 			foreach (ArchivedGroup group in year.Groups)
@@ -75,7 +95,7 @@ namespace HHGFotoApp
 		{
 			TreeNode groupNode;
 			TreeNode activityNode;
-			groupNode = new TreeNode(group.GroupName);
+			groupNode = new TreeNode(group.ToString());
 			groupNode.Tag = group;
 
 			foreach (ArchivedActivity activity in group.Activities)
@@ -84,14 +104,13 @@ namespace HHGFotoApp
 				groupNode.Nodes.Add(activityNode);
 			}
 
-
 			return groupNode;
 		}
 
 
 		private TreeNode createActivityNode(ArchivedActivity activity)
 		{
-			TreeNode activityNode = new TreeNode(activity.Date.ToShortDateString() + ": " + activity.ActivityName);
+			TreeNode activityNode = new TreeNode(activity.ToString());
 			activityNode.Tag = activity;
 			TreeNode albumNode;
 
@@ -109,13 +128,12 @@ namespace HHGFotoApp
 					}
 					else
 					{
-						albumNode = new TreeNode(album.albumName + "( " + album.ItemCount.ToString() + " items)");
+						albumNode = new TreeNode(album.ToString() + "( " + album.ItemCount.ToString() + " items)");
 						albumNode.Tag = album.FolderPath;
 						activityNode.Nodes.Add(albumNode);
 					}
 				}
 			}
-
 			return activityNode;
 		}
 	

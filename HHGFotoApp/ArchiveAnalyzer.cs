@@ -88,7 +88,7 @@ namespace HHGFotoApp
 			if (images.Count > 0)
 			{
 				album = new ArchivedAlbum(activity.FolderPath);
-				album.albumName = activity.ActivityName;
+				album.AlbumName = activity.ActivityName;
 				album.IsRootAlbum = true;
 				album.Files = new List<string>(images);
 				activity.Albums.Add(album);
@@ -101,7 +101,7 @@ namespace HHGFotoApp
 				foreach (String aPath in albums)
 				{
 					album = new ArchivedAlbum(aPath);
-					album.albumName = activity.ActivityName + " (" + Utils.getDirName(aPath) + ")";
+					album.AlbumName = Utils.getDirName(aPath);
 					album.IsRootAlbum = false;
 					album.Files = Utils.getFiles(album.FolderPath, "*");
 					activity.Albums.Add(album);
