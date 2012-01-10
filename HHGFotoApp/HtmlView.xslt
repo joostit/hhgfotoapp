@@ -22,7 +22,7 @@ P { text-indent: 2em; }
         <h1>HHG Foto Archief</h1>
         <xsl:for-each select="Archive/Years/ArchivedYear">
           <h2>
-            <xsl:value-of select="@Year"/>
+            Jaar: <xsl:value-of select="@Year"/>
           </h2>
 
           <xsl:for-each select ="Groups/ArchivedGroup">
@@ -36,7 +36,19 @@ P { text-indent: 2em; }
               </b> ( <xsl:call-template name="FormatDate">
                 <xsl:with-param name="DateTime" select="@Date"/>
               </xsl:call-template> )
-              <xsl:for-each select="Albums/ArchivedAlbum">
+              <xsl:if test="not(Albums/ArchivedAlbum[IsRootAlbum = 'true'])">
+                <br/>
+              </xsl:if>
+              
+              <xsl:for-each select="Albums/ArchivedAlbum[IsRootAlbum = 'true']">
+                <i>(<xsl:value-of select="ItemCount"/> foto's) </i><br/>
+              </xsl:for-each>
+              <xsl:for-each select="Albums/ArchivedAlbum[IsRootAlbum = 'false']">
+                &#8594;  SubAlbum: <xsl:value-of select="@AlbumName"/>
+                <i> (<xsl:value-of select="ItemCount"/> foto's)  </i><br/>
+              </xsl:for-each>
+              
+                <!--
                 <xsl:choose>
                   <xsl:when test="IsRootAlbum = 'true'">
                     (<xsl:value-of select="ItemCount"/> foto's) <br/>
@@ -45,9 +57,9 @@ P { text-indent: 2em; }
                    &#8594;  Album: <xsl:value-of select="@AlbumName"/> (<xsl:value-of select="ItemCount"/> foto's)  <br/>
                   </xsl:otherwise>
                 </xsl:choose>
+-->
 
-
-              </xsl:for-each>
+              
 
             </xsl:for-each>
 
