@@ -6,11 +6,14 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using System.IO;
 
 namespace HHGFotoApp
 {
 	public partial class MainForm : Form
 	{
+
+		private const string XslFileName = "HtmlView.xslt";
 		public MainForm()
 		{
 			InitializeComponent();
@@ -44,8 +47,10 @@ namespace HHGFotoApp
 			diag.Dispose();
 			if (res == System.Windows.Forms.DialogResult.OK)
 			{
+				string xslSourcepath = Path.GetDirectoryName(Application.ExecutablePath) + "\\" + XslFileName;
+				string xslDestPath = Path.GetDirectoryName(path) + "\\" + XslFileName;
 				arch.saveAsXml(path);
-				// ToDo: Copy XSL file
+				File.Copy(xslSourcepath, xslDestPath); 
 			}
 
 		}

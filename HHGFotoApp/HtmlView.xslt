@@ -44,22 +44,10 @@ P { text-indent: 2em; }
                 <i>(<xsl:value-of select="ItemCount"/> foto's) </i><br/>
               </xsl:for-each>
               <xsl:for-each select="Albums/ArchivedAlbum[IsRootAlbum = 'false']">
-                &#8594;  SubAlbum: <xsl:value-of select="@AlbumName"/>
+                &#8594;  <xsl:value-of select="@AlbumName"/>
                 <i> (<xsl:value-of select="ItemCount"/> foto's)  </i><br/>
               </xsl:for-each>
-              
-                <!--
-                <xsl:choose>
-                  <xsl:when test="IsRootAlbum = 'true'">
-                    (<xsl:value-of select="ItemCount"/> foto's) <br/>
-                  </xsl:when>
-                  <xsl:otherwise>
-                   &#8594;  Album: <xsl:value-of select="@AlbumName"/> (<xsl:value-of select="ItemCount"/> foto's)  <br/>
-                  </xsl:otherwise>
-                </xsl:choose>
--->
-
-              
+             
 
             </xsl:for-each>
 
