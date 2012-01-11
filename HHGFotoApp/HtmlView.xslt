@@ -8,44 +8,91 @@
 
   <xsl:template match="/">
 
-    <STYLE TYPE="text/css">
-      <!--
-P { text-indent: 2em; }
--->
-    </STYLE>
-    
-    <html>
 
-     
+    
+    <html> 
       
       <body>
         <h1>HHG Foto Archief</h1>
+
+        <h3>
+          <xsl:text>Statistieken per </xsl:text>
+        <xsl:text> </xsl:text> <xsl:call-template name="DetermineDate">
+          <xsl:with-param name="DateTimeVal" select="Archive/CreationDate"/>
+        </xsl:call-template>
+        
+        </h3>
+        <table>
+          <tr>
+            <td>Jaren: </td>
+            <td>
+              <xsl:value-of select="Archive/YearCount"/>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Activiteiten: </td>
+            <td>
+              <xsl:value-of select="Archive/ActivityCount"/>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Albums: </td>
+            <td>
+              <xsl:value-of select="Archive/AlbumCount"/>
+            </td>
+          </tr>
+
+          <tr>
+            <td>Foto's: </td>
+            <td>
+              <xsl:value-of select="Archive/PictureCount"/>
+            </td>
+          </tr>
+          
+        </table>
+
+        <h1>Overzicht:</h1>
+        
         <xsl:for-each select="Archive/Years/ArchivedYear">
           <h2>
-            Jaar: <xsl:value-of select="@Year"/>
+            <xsl:choose>
+              <xsl:when test="@Year = '0'">
+                <xsl:text>Verzamelbak:</xsl:text>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:value-of select="@Year"/>
+              </xsl:otherwise>
+            </xsl:choose>
+            
           </h2>
 
           <xsl:for-each select ="Groups/ArchivedGroup">
             <h3>
+              <u>
               <xsl:value-of select="@GroupName"/>
+              </u>
             </h3>
 
             <xsl:for-each select="Activities/ArchivedActivity">
               <b>
                 <xsl:value-of select="@ActivityName"/>
-              </b> ( <xsl:call-template name="FormatDate">
-                <xsl:with-param name="DateTime" select="@Date"/>
-              </xsl:call-template> )
+              </b>
+              <xsl:text> </xsl:text> <xsl:call-template name="DetermineDate">
+                <xsl:with-param name="DateTimeVal" select="@Date"/>
+              </xsl:call-template>
+              <xsl:text> </xsl:text>
               <xsl:if test="not(Albums/ArchivedAlbum[IsRootAlbum = 'true'])">
                 <br/>
               </xsl:if>
               
               <xsl:for-each select="Albums/ArchivedAlbum[IsRootAlbum = 'true']">
-                <i>(<xsl:value-of select="ItemCount"/> foto's) </i><br/>
+                <i>(<xsl:value-of select="PictureCount"/> foto's) </i><br/>
               </xsl:for-each>
               <xsl:for-each select="Albums/ArchivedAlbum[IsRootAlbum = 'false']">
-                &#8594;  <xsl:value-of select="@AlbumName"/>
-                <i> (<xsl:value-of select="ItemCount"/> foto's)  </i><br/>
+                &#8594;  SubAlbum: <xsl:value-of select="@AlbumName"/>
+                <i> (<xsl:value-of select="PictureCount"/> foto's)  </i><br/>
               </xsl:for-each>
              
 
@@ -60,6 +107,23 @@ P { text-indent: 2em; }
     </html>
   </xsl:template>
 
+
+  <xsl:template name="DetermineDate">
+    <xsl:param name="DateTimeVal" />
+    <xsl:choose>
+      <xsl:when test="$DateTimeVal = '0001-01-01T00:00:00'">
+        
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="FormatDate">
+         <xsl:with-param name="DateTime" select="$DateTimeVal"/>
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
+
+  </xsl:template>
+  
+  
 
   <xsl:template name="FormatDate">
 

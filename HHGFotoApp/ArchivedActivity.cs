@@ -16,7 +16,41 @@ namespace HHGFotoApp
 			{
 				return (Date != default(DateTime));
 			}
+			set { }
 		}
+
+		/// <summary>
+		/// Gets the total Album count
+		/// </summary>
+		[XmlElement]
+		public int AlbumCount
+		{
+			get
+			{
+				return Albums.Count;
+			}
+			set { }
+		}
+
+
+		/// <summary>
+		/// Gets the total picture count
+		/// </summary>
+		[XmlElement]
+		public int PictureCount
+		{
+			get
+			{
+				int total = 0;
+				foreach (ArchivedAlbum album in Albums)
+				{
+					total += album.PictureCount;
+				}
+				return total;
+			}
+			set { }
+		}
+
 
 		[XmlAttribute]
 		public string FullName

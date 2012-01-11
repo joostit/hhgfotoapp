@@ -50,7 +50,7 @@ namespace HHGFotoApp
 				string xslSourcepath = Path.GetDirectoryName(Application.ExecutablePath) + "\\" + XslFileName;
 				string xslDestPath = Path.GetDirectoryName(path) + "\\" + XslFileName;
 				arch.saveAsXml(path);
-				File.Copy(xslSourcepath, xslDestPath); 
+				File.Copy(xslSourcepath, xslDestPath,true); 
 			}
 
 		}
@@ -129,11 +129,11 @@ namespace HHGFotoApp
 				{
 					if (album.IsRootAlbum)
 					{
-						activityNode.Text += " (" + album.ItemCount.ToString() + " items)";
+						activityNode.Text += " (" + album.PictureCount.ToString() + " items)";
 					}
 					else
 					{
-						albumNode = new TreeNode(album.ToString() + "( " + album.ItemCount.ToString() + " items)");
+						albumNode = new TreeNode(album.ToString() + "( " + album.PictureCount.ToString() + " items)");
 						albumNode.Tag = album.FolderPath;
 						activityNode.Nodes.Add(albumNode);
 					}

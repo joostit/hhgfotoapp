@@ -13,7 +13,7 @@ namespace HHGFotoApp
 		public Boolean IsRootAlbum { get; set; }
 
 		[XmlElement]
-		public int ItemCount
+		public int PictureCount
 		{
 			get
 			{
