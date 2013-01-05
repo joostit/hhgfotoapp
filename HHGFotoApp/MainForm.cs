@@ -7,11 +7,16 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.IO;
+using System.Xml.XPath;
+using System.Xml.Xsl;
+using System.Xml;
 
 namespace HHGFotoApp
 {
 	public partial class MainForm : Form
 	{
+
+		Archive lastArchive = null;
 
 		private const string XslFileName = "HtmlView.xslt";
 		public MainForm()
@@ -28,9 +33,7 @@ namespace HHGFotoApp
 				diag.Dispose();
 				if (res == System.Windows.Forms.DialogResult.OK)
 				{
-					Archive arch = analyzeFolders(path);
-					saveArchive(arch);
-					fillTreeView(arch);
+					analyzeFolders(path);
 				}
 			}
 		}
@@ -43,24 +46,79 @@ namespace HHGFotoApp
 			diag.CheckPathExists = true;
 			diag.OverwritePrompt = true;
 			DialogResult res = diag.ShowDialog();
-			String path = diag.FileName;
+			String xmlPath = diag.FileName;
 			diag.Dispose();
 			if (res == System.Windows.Forms.DialogResult.OK)
 			{
+				string htmlFilename = Path.GetFileNameWithoutExtension(xmlPath) + ".html";
+				string htmlPath = Path.GetDirectoryName(xmlPath) + Path.DirectorySeparatorChar + htmlFilename;
 				string xslSourcepath = Path.GetDirectoryName(Application.ExecutablePath) + "\\" + XslFileName;
-				string xslDestPath = Path.GetDirectoryName(path) + "\\" + XslFileName;
-				arch.saveAsXml(path);
-				File.Copy(xslSourcepath, xslDestPath,true); 
+				arch.saveAsXml(xmlPath);
+				applystylesheet(xmlPath, htmlPath, xslSourcepath);
 			}
 
 		}
 
 
-		private Archive analyzeFolders(string rootPath)
+		private void analyzeFolders(string rootPath)
 		{
+			progressBar1.Enabled = true;
+			progressBar1.Value = 0;
 			ArchiveAnalyzer analyzer = new ArchiveAnalyzer();
-			Archive arch = analyzer.analyze(rootPath);
-			return arch;
+			analyzer.ProgressChanged += new EventHandler(analyzer_ProgressChanged);
+
+			MethodInvoker inv = new MethodInvoker(delegate()
+			{
+				Archive arch = analyzer.analyze(rootPath);
+			});
+
+			inv.BeginInvoke(endAnalysisCallback, analyzer);	
+		}
+
+
+		private void endAnalysisCallback(Object analyzer)
+		{
+			this.Invoke(new MethodInvoker(delegate()
+			{
+				
+				IAsyncResult res = (IAsyncResult) analyzer;
+
+				ArchiveAnalyzer an = (ArchiveAnalyzer)res.AsyncState;
+				Archive arch = an.AnalysisResult;
+
+				if (an.AnalyzerErrors.Count > 0)
+				{
+					fillErrorBox(an.AnalyzerErrors);
+				}
+
+				fillTreeView(arch);
+				lastArchive = arch;
+				saveButton.Enabled = true;
+				progressBar1.Enabled = false;
+				progressBar1.Value = 0;
+			}));
+		}
+
+
+
+		void analyzer_ProgressChanged(object sender, EventArgs e)
+		{
+			this.Invoke(new MethodInvoker(delegate()
+			{
+				progressBar1.Value = ((ArchiveAnalyzer)sender).progressPercentage;
+			}));
+		}
+
+
+		private void fillErrorBox(List<String> errors)
+		{
+			StringBuilder sb = new StringBuilder();
+			foreach (String err in errors)
+			{
+				sb.Append(err);
+				sb.Append(Environment.NewLine);
+			}
+			errorTextBox.Text = sb.ToString();
 		}
 
 
@@ -141,6 +199,30 @@ namespace HHGFotoApp
 			}
 			return activityNode;
 		}
-	
+
+		private void saveButton_Click(object sender, EventArgs e)
+		{
+			saveArchive(lastArchive);
+		}
+
+
+		private void applystylesheet(string xmlInput, string processedOutput, string styleSheet)
+		{
+			XslCompiledTransform transform = new XslCompiledTransform();
+			transform.Load(styleSheet);
+
+			XmlWriterSettings sets = new XmlWriterSettings();
+			sets.CheckCharacters = true;
+			sets.ConformanceLevel = ConformanceLevel.Auto;
+			sets.Indent = true;
+			sets.OmitXmlDeclaration = false;
+
+			using (XmlReader xReader = XmlReader.Create(xmlInput))
+			using (XmlWriter xWriter = XmlWriter.Create(processedOutput, sets))
+			{
+				transform.Transform(xReader, xWriter);
+			}
+		}
+
 	}
 }

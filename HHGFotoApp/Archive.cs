@@ -11,6 +11,8 @@ namespace HHGFotoApp
 	[XmlRoot]
 	public class Archive : ArchivedItem
 	{
+		public List<String> Errors { get; set; }
+
 		[XmlArray(IsNullable = false)]
 		public List<ArchivedYear> Years { get; set; }
 
@@ -128,6 +130,7 @@ namespace HHGFotoApp
 		public Archive(String path)
 			: base(path)
 		{
+			Errors = new List<string>();
 			Years = new List<ArchivedYear>();
 			creationDate = DateTime.Now;
 		}
@@ -153,10 +156,11 @@ namespace HHGFotoApp
 			writer.WriteStartDocument();
 			writer.WriteProcessingInstruction("xml-stylesheet", "type=\"text/xsl\" href=\"HtmlView.xslt\"");
 			serializer.Serialize(writer, this);
+			
 			writer.WriteEndDocument();
 			writer.Flush();
 			writer.Close();
-
+			stream.Dispose();
 
 
 		}

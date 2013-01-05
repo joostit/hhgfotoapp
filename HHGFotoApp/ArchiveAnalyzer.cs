@@ -8,34 +8,64 @@ namespace HHGFotoApp
 {
 	public class ArchiveAnalyzer
 	{
+		public Archive AnalysisResult { get; private set; }
+
+		public event EventHandler ProgressChanged;
+
+		public int progressPercentage { get; private set; }
+
+		public List<String> AnalyzerErrors { get; private set; }
+
 		public Archive analyze(string rootPath)
 		{
 			Archive retVal = new Archive(rootPath);
-			parseRoot(retVal);
-
+			AnalyzerErrors = parseRoot(retVal);
+			AnalysisResult = retVal;
 			return retVal;
 		}
 
 
-		private void parseRoot(Archive archive)
+		private List<string> parseRoot(Archive archive)
 		{
+			List<string> errors = new List<string>();
 			List<String> years = Utils.getDirs(archive.FolderPath);
 			ArchivedYear year;
+
+			double maxYears = years.Count;
+			double percentage;
+			double yearsPassed = 0;
 
 			foreach (String yearPath in years)
 			{
 				year = new ArchivedYear(yearPath);
-				parseYear(year);
+				errors.AddRange(parseYear(year));
 
 				archive.Years.Add(year);
+				yearsPassed++;
+
+				percentage = (yearsPassed / maxYears) * 100.0;
+				progressPercentage = (int)Math.Round(percentage);
+				raiseProgressChanged();
+			}
+
+			return errors;
+		}
+
+
+
+		private void raiseProgressChanged()
+		{
+			if (ProgressChanged != null)
+			{
+				ProgressChanged.Invoke(this, new EventArgs());
 			}
 
 		}
 
 
-
-		private void parseYear(ArchivedYear year)
+		private List<string> parseYear(ArchivedYear year)
 		{
+			List<string> errors = new List<string>();
 			List<String> groups = Utils.getDirs(year.FolderPath);
 			ArchivedGroup group;
 
@@ -45,13 +75,16 @@ namespace HHGFotoApp
 			foreach (String groupPath in groups)
 			{
 				group = new ArchivedGroup(groupPath);
-				parseGroup(group);
+				errors.AddRange(parseGroup(group));
 				year.Groups.Add(group);
 			}
+
+			return errors;
 		}
 
-		private void parseGroup(ArchivedGroup group)
+		private List<string> parseGroup(ArchivedGroup group)
 		{
+			List<string> errors = new List<string>();
 			List<String> activities = Utils.getDirs(group.FolderPath);
 			group.GroupName = Utils.getDirName(group.FolderPath);
 
@@ -59,13 +92,21 @@ namespace HHGFotoApp
 			foreach (String activityPath in activities)
 			{
 				activity = new ArchivedActivity(activityPath);
-				parseActivity(activity);
+				errors.AddRange(parseActivity(activity));
 				group.Activities.Add(activity);
 			}
+
+			if (group.ActivityCount == 0)
+			{
+				errors.Add("No activities for group: " + group.FolderPath);
+			}
+
+			return errors;
 		}
 
-		private void parseActivity(ArchivedActivity activity)
+		private List<string> parseActivity(ArchivedActivity activity)
 		{
+			List<string> errors = new List<string>();
 			ArchivedAlbum album;
 			
 			// Determine Activity name and date
@@ -79,6 +120,7 @@ namespace HHGFotoApp
 			}
 			catch
 			{
+				errors.Add("Date/Name parsing error: " + activity.FolderPath);
 				activity.Date = default(DateTime);
 				activity.ActivityName = dirName;
 			}
@@ -105,8 +147,15 @@ namespace HHGFotoApp
 					album.IsRootAlbum = false;
 					album.Files = Utils.getFiles(album.FolderPath, "*");
 					activity.Albums.Add(album);
+
+					if (album.Files.Count == 0)
+					{
+						errors.Add("Empty activity album: " + aPath);
+					}
 				}
 			}
+
+			return errors;
 		}
 
 
